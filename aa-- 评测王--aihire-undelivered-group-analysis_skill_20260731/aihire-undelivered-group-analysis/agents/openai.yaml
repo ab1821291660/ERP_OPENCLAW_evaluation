@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIHire未交付分组分析"
+  short_description: "未交付线索四组拆解与Excel/PDF报告"
+  default_prompt: "Use $aihire-undelivered-group-analysis to reclassify AIHire undelivered leads into four groups and generate Excel/PDF outputs."
