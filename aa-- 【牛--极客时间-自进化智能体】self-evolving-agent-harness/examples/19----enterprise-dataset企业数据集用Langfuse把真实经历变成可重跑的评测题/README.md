@@ -36,6 +36,9 @@ LF=.deps/sdk/bin/python
 
 官方插件在每次独立 `HERMES_HOME` 中启用，SDK 从本讲隔离环境加载，不改个人 Profile，也不向共用 Hermes 环境安装包。Langfuse 缺记录时流程停止，不以手工补传代替原生采集。插件对消息条数和嵌套深度有裁剪，报告会明确列出工具结果中的缺失位置；缺失内容不从 Trace 猜测，仍须由独立保存的完整快照提供。详情见[采集边界](ARTICLE_GUIDE.md#1-先取得一项完整调查)。
 
+
+
+
 ## 单独检查数据处理
 
 数据处理和评分器自检只用 Python 标准库。在仓库根目录开始：
@@ -121,10 +124,12 @@ JSON 模式不能代替接收端检查。若回答仍附带说明，执行器只
 
 比较新旧 Skill 时必须共用同一评测包。题面、快照覆盖声明、查询行为或评分规则变化后，应生成新包，并在新口径下重跑所有待比较版本；不能把不同口径的运行结果拼成对照。旧评测包和旧运行记录应保留，不用新工具重新解释旧回执。没有进行新口径的模型运行时，只能报告评分器离线核查，不能宣称模型通过新版评测。
 
-## Langfuse 自部署或云端接入
 
-本地评测不依赖 Langfuse。需要集中查看 Trace、Observations 和数据集时，可以[自行部署](selfhost/README.md)，也可以连接 Langfuse Cloud，两者使用相同的 SDK。运行 `"$PY" -B setup.py --langfuse`，在本目录 `.deps/sdk` 建立可选环境，安装官方 `langfuse==4.15.2`，与当前 Hermes 插件的 `set_trace_io()` 接口保持一致。设置 `LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY`、`LANGFUSE_BASE_URL` 后使用该环境：
 
+
+
+## ----Langfuse 自部署或云端接入
+本地评测不依赖Langfuse。需要集中查看 Trace、Observations 和数据集时，可以[自行部署](selfhost/README.md)，也可以连接 Langfuse Cloud，两者使用相同的 SDK。运行 `"$PY" -B setup.py --langfuse`，在本目录 `.deps/sdk` 建立可选环境，安装官方 `langfuse==4.15.2`，与当前 Hermes 插件的 `set_trace_io()` 接口保持一致。设置 `LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY`、`LANGFUSE_BASE_URL` 后使用该环境：
 ```bash
 LF=.deps/sdk/bin/python
 "$LF" -B langfuse_io.py collect --trace-id REAL_TRACE_ID --out runtime/collected.json
@@ -150,9 +155,7 @@ LF=.deps/sdk/bin/python
 官方接口依据：[Langfuse 数据集与版本](https://langfuse.com/docs/evaluation/experiments/datasets)、[SDK 4.15.2](https://github.com/langfuse/langfuse-python/tree/v4.15.2)、[自部署说明](https://langfuse.com/self-hosting/deployment/docker-compose)、[Skill Up 自定义 Engine](https://github.com/alibaba/skill-up/blob/v0.14.0/docs/design/custom-engine.md)。仅通过本地字段映射测试还不够，需对实际连接的实例验证写入、读取和指定版本导出。
 
 ### 用已有真实运行验证接入
-
 [langfuse_smoke.py](langfuse_smoke.py) 接受本讲已完成的单题真实运行，不额外调用模型。下面各路径须换成自己的执行记录及评测包：
-
 ```bash
 "$LF" -B langfuse_smoke.py \
   --execution runtime/actors/YOUR_ACTOR/home/execution.json \
@@ -161,13 +164,11 @@ LF=.deps/sdk/bin/python
   --original-pack runtime/YOUR_ORIGINAL_PACK/pack.json \
   --out runtime/langfuse-check --apply
 ```
-
 脚本先核对原运行的题面、快照、输出及工具回执，使用 OpenTelemetry 写入根 Observation 和工具 Observations，再经当前 API 读回。随后发布由独立标注生成的数据集，固定一个服务端版本时间；仅修改新版 metadata 标记，检查旧时间点仍能取回原来的题面、答案和来源，再恢复评测包并重评分。
-
 这是已有真实轨迹的导入与重评分，不是新一轮模型调查。原回答失败仍然失败。上传时的 span 时间表示导入过程，不能用于分析原模型或工具耗时。版本比较检查条目内容，原样保存 API 返回的时间字段；服务端可能在读取历史版本时仍返回条目最近的 `updated_at`，不能把它误作历史内容已改变。
 
-## 课后练习
 
+## 课后练习
 按文章的系统设计题完成一次转换：从有权使用且已脱敏的真实调查开始，说明为什么选中它；补齐故障快照和独立标注，再交给Skill Up重跑。检查没有快照或没有可靠答案的记录是否仍停在pending，不能将旧诊断复制为答案。
 
 随后固定数据集、快照和评分器版本，用 `--skill`指定两版方法，在同一包上比较。数据集更新后再次取回原版本，检查是否仍能复现同一批题。提交来源、取舍理由和实际结果，而不只是“命令运行成功”。[正文配套操作](ARTICLE_GUIDE.md)按这个顺序提供命令，未额外增加另一套作业。
